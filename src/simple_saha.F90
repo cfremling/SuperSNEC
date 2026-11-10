@@ -72,7 +72,22 @@ subroutine simple_saha(ncomps_consider,k,tempx,rhox,ne)
      end if
      n_k = rhox*comp(k,j)/(comp_details(j,1)*mproton)
      
-     if(j.le.ncomps_consider.and.comp_details(j,2).gt.0.0d0) then
+     if(j.le.ncomps_consider.and.comp_details(j,2).gt.0.0d0.and.n_k.eq.0.0d0) then
+
+        ! This species is absent from the zone (n_k = 0), e.g. deuterium, which MESA-based
+        ! composition files often carry with zero abundance, or H1 / He3 in a stripped core.
+        ! It has nothing to ionise and contributes no electrons. It gets the state that the
+        ! solve below selects for it when the Saha factor f is positive (fully ionised),
+        ! without entering the solve. The solve would form f(i)/(zav*n_k) with n_k = 0:
+        ! - a division by zero, which stops builds that trap floating-point exceptions;
+        ! - 0 x Inf = NaN once the zone is cold enough for f to underflow to zero.
+        ! How that NaN surfaces depends on the compiler, flags and hardware. With -Ofast on
+        ! x86-64 the run stops with "radius of a gridpoint is less than preceding".
+        y(1:number_states-1) = 0.0d0
+        y(number_states) = 1.0d0
+        zav_star = zion
+
+     else if(j.le.ncomps_consider.and.comp_details(j,2).gt.0.0d0) then
 
         !the initial guess for zav is the value from the previous timestep
         zav_star = zav(j,k)
