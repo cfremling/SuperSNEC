@@ -50,15 +50,16 @@ eoskey = 1
 
 Ni_switch = 0
 Ni_mass = 0.0d0 			#(in solar mass)
-Ni_boundary_mass = 0.0d0    #(in solar mass, should be larger than excised mass)
-			    #(attention - smoothing is going to change it, if applied)
+Ni_mix_fraction = 0.0d0     #(fraction of the ejecta mass over which 56Ni is mixed; no 56Ni here)
 Ni_period = 1.0d4
 Ni_period_max = 1.0d5
 Ni_fractional_change = 0.25d0
+Ni_quad_npoints = 70        #(quadrature points of the gamma-ray deposition; unused without 56Ni)
 
 saha_ncomps = 0
 
 boxcar_smoothing = 0
+boxcar_smooth_ni = 0        #(no boxcar smoothing of the 56Ni profile)
 
 opacity_floor_envelope = 0.01d0
 opacity_floor_core     = 0.24d0
